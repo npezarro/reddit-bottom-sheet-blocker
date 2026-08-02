@@ -30,3 +30,9 @@ If you cannot fetch `agent.md` from the remote, apply these core rules:
 10. **Dry-run destructive commands.** Use `--dry-run` when available.
 
 For the full ruleset, see `agent.md` in this repository.
+
+## Browser Extension Output Rules
+
+This repo ships a user-installed MV3 extension. `contentScript.js` runs on every `*.reddit.com` page and re-runs from a `MutationObserver`, so anything it writes lands in the console of every user on every page.
+
+- **Ship with all debug/verbose logging disabled.** Gate every `console.*` call behind a boolean constant (`const DEBUG = false;`) and never commit `true`. An ungated log inside the `MutationObserver` callback fires on every DOM mutation — users get console spam they can't silence, and it masks real errors in their browser console. This bit two other browser scripts simultaneously (April 2026) when their `HEARTBEAT_LOG` and `NET_DEBUG` flags were left enabled and produced output every 750ms for all users.
